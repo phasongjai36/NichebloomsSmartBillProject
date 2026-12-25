@@ -1,0 +1,26 @@
+.env
+.env.local
+.env*
+node_modules/
+.vercel/
+dist/
+
+# customer data / generated artefacts — never commit real customer records
+data/db.json
+final_clean_dashboard.json
+public/qr/
+public/qr_*.png
+.DS_Store
+Thumbs.db
+*.docx
+GIT_SETUP.md
+data/auth.json
+data/manual-backups/
+data/backup-*.json
+data/seed-data.json
+*.csv
+*.sqlite
+*.db
+*.pem
+*.key
+service.json

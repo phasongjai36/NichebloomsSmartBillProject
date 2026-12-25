@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>สร้างลิงก์ใบเสร็จเวทมนตร์ — NicheBlooms Admin</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:#0e0b16; color:#fbf7ee;
+    font-family:"Anuphan","IBM Plex Sans Thai",ui-sans-serif,system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .card{
+    width:min(880px, 96vw);
+    background: linear-gradient(180deg,#14111d,#0e0b16);
+    border:1px solid rgba(212,175,55,.35);
+    border-radius:16px; padding:24px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  }
+  h1{ margin:0 0 6px; font-size:1.3rem; color:#e6c875; }
+  p.lead{ margin:0 0 18px; color:#cbbf9f; font-size:.9rem; }
+
+  .grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:14px; }
+  @media (max-width: 640px){ .grid{ grid-template-columns: 1fr; } }
+
+  label{ display:block; font-size:.78rem; color:#cbbf9f; letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
+  input, select{
+    width:100%; padding:10px 12px; border-radius:10px;
+    background:#0b0913; color:#fbf7ee; border:1px solid rgba(212,175,55,.25);
+    outline:none; font:inherit;
+  }
+  input:focus, select:focus{ border-color:#e6c875; box-shadow: 0 0 0 2px rgba(212,175,55,.15); }
+
+  .presets{ margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  button.preset{
+    padding:8px 10px; border-radius:10px; border:1px solid rgba(212,175,55,.35);
+    background: linear-gradient(180deg,#1a1625,#14111d); color:#fbf7ee; cursor:pointer;
+  }
+  button.preset:hover{ border-color:#e6c875; }
+
+  .actions{ margin-top:18px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  button.primary{
+    padding:10px 14px; border-radius:10px; border:none;
+    background: linear-gradient(180deg,#e6c875,#c8a24a); color:#1f1b13; font-weight:700; cursor:pointer;
+  }
+  button.primary:active{ transform: translateY(1px); }
+
+  .link{
+    margin-top:14px; padding:12px 14px; border-radius:10px;
+    background:#0b0913; border:1px solid rgba(212,175,55,.25);
+    color:#fbf7ee; word-break:break-all; font-size:.9rem;
+  }
+  .row{ display:flex; gap:8px; align-items:center; }
+  .row input{ flex:1; }
+  .icon{
+    width:40px; height:40px; border-radius:50%; flex-shrink:0;
+    background: radial-gradient(circle at 30% 30%, var(--gold), #b8922a);
+    color:#4a0e17; font-weight:800; display:flex; align-items:center; justify-content:center;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div style="display:flex; gap:12px; align-items:center;">
+      <div class="icon">NB</div>
+      <div>
+        <h1>NicheBlooms Magical Invoice — Link Generator</h1>
+        <p class="lead">กรอกข้อมูลแล้วกดสร้างลิงก์ ส่งให้ลูกค้าเปิดบนมือถือ/คอม</p>
+      </div>
+    </div>
+
+    <form id="form" class="grid" style="margin-top:14px;">
+      <div>
+        <label>เลขที่ใบเสร็จ</label>
+        <input name="id" required placeholder="NB-20261025-336B" />
+      </div>
+      <div>
+        <label>ลูกค้า</label>
+        <input name="name" required placeholder="คุณตัวอย่าง" />
+      </div>
+      <div>
+        <label>สินค้า / บริการ</label>
+        <input name="product" required placeholder="cash (งวดที่ 11/12)" />
+      </div>
+      <div>
+        <label>วันที่ครบกำหนด</label>
+        <input name="due" required placeholder="25 ต.ค. 69" />
+      </div>
+      <div>
+        <label>ค่างวด/เดือน (THB)</label>
+        <input name="monthly" required inputmode="decimal" placeholder="2,079" />
+      </div>
+      <div>
+        <label>ยอดคงเหลือ (THB)</label>
+        <input name="balance" required inputmode="decimal" placeholder="19,400" />
+      </div>
+      <div>
+        <label>สถานะ</label>
+        <select name="status">
+          <option>รอนัดชำระ</option>
+          <option>✔ ชำระแล้ว</option>
+          <option>❌ ค้างชำระ</option>
+        </select>
+      </div>
+      <div>
+        <label>ยอดชำระครั้งนี้ (THB)</label>
+        <input name="amount" inputmode="decimal" placeholder="0 = ไม่ระบุ" />
+      </div>
+
+    </form>
+
+    <div class="presets">
+      <div style="color:#cbbf9f; font-size:.8rem; margin-right:4px;">ตัวอย่างด่วน:</div>
+      <button class="preset" data-p='{"id":"NB-SAMPLE-0001","name":"คุณตัวอย่าง ก","product":"สินค้าตัวอย่าง (งวดที่ 1/12)","due":"1 ม.ค. 27","monthly":1000,"balance":11000,"status":"รอนัดชำระ","amount":1000}'>คุณตัวอย่าง ก</button>
+      <button class="preset" data-p='{"id":"NB-SAMPLE-0002","name":"คุณตัวอย่าง ข","product":"สินค้าตัวอย่าง","due":"1 ม.ค. 27","monthly":1000,"balance":11000,"status":"✔ ชำระแล้ว","amount":0}'>คุณตัวอย่าง ข</button>
+      <button class="preset" data-p='{"id":"NB-SAMPLE-0003","name":"คุณตัวอย่าง ค","product":"สินค้าตัวอย่าง","due":"1 ม.ค. 27","monthly":1000,"balance":11000,"status":"❌ ค้างชำระ","amount":1000}'>คุณตัวอย่าง ค</button>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="gen" type="button">🔮 สร้างลิงก์เวทมนตร์</button>
+      <button id="copy" type="button" style="padding:10px 12px; border-radius:10px; border:1px solid rgba(212,175,55,.35); background:transparent; color:#fbf7ee; cursor:pointer;">📋 คัดลอกลิงก์</button>
+    </div>
+
+    <div class="link" id="out">ลิงก์จะปรากฏที่นี่...</div>
+  </div>
+
+<script>
+  const $ = (s)=> document.querySelector(s);
+  const form = $('#form');
+  const out = $('#out');
+
+  function readForm(){
+    const fd = new FormData(form);
+    const monthly = String(fd.get('monthly')||'0').replace(/,/g,'');
+    const balance = String(fd.get('balance')||'0').replace(/,/g,'');
+    const amount = String(fd.get('amount')||'0').replace(/,/g,'');
+    const payload = {
+      id: fd.get('id'), name: fd.get('name'), product: fd.get('product'),
+      due: fd.get('due'), monthly: parseFloat(monthly), balance: parseFloat(balance),
+      status: fd.get('status'), amount: parseFloat(amount)||0,
+    };
+    return payload;
+  }
+
+  $('#gen').addEventListener('click', ()=>{
+    const p = readForm();
+    if(!p.id || !p.name){ alert('กรุณากรอก เลขที่ใบเสร็จ และ ลูกค้า'); return; }
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(p))));
+    const url = location.origin + location.pathname.replace('admin-generator.html','magical-invoice.html') + '?d=' + encodeURIComponent(b64);
+    out.textContent = url;
+  });
+
+  document.querySelectorAll('.preset').forEach((btn)=>{
+    btn.addEventListener('click', ()=>{
+      try{
+        const p = JSON.parse(btn.dataset.p);
+        form.querySelector('[name="id"]').value = p.id||'';
+        form.querySelector('[name="name"]').value = p.name||'';
+        form.querySelector('[name="product"]').value = p.product||'';
+        form.querySelector('[name="due"]').value = p.due||'';
+        form.querySelector('[name="monthly"]').value = (p.monthly??'').toString();
+        form.querySelector('[name="balance"]').value = (p.balance??'').toString();
+        form.querySelector('[name="status"]').value = p.status||'รอนัดชำระ';
+        form.querySelector('[name="amount"]').value = (p.amount??'').toString();
+      }catch(e){}
+    });
+  });
+
+  $('#copy').addEventListener('click', async ()=>{
+    const txt = out.textContent || '';
+    if(!txt || txt.startsWith('ลิงก์จะปรากฏ')) return;
+    try{
+      await navigator.clipboard.writeText(txt);
+      $('#copy').textContent = '✅ คัดลอกแล้ว';
+      setTimeout(()=>{ $('#copy').textContent = '📋 คัดลอกลิงก์'; }, 1600);
+    }catch(e){}
+  });
+
+
+</script>
+</body>
+</html>
