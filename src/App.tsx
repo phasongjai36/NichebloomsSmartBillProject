@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { LayoutDashboard, Users, ReceiptText, Settings as SettingsIcon, LogOut, Flower2, CalendarClock } from 'lucide-react';
+import { Analytics } from '@vercel/analytics/react';
 import { getToken, clearToken, onAuthExpired, onAuthDenied } from './lib/api';
 import { getSupabase, signInWithGoogle, signOutOfSupabase, syncSessionToken } from './lib/supabase';
 import { cn } from './lib/utils';
@@ -203,6 +204,7 @@ export default function App() {
         <Flower2 className="inline w-3 h-3 mr-1 text-gold-400/60" />
         ข้อมูลทั้งหมดจัดเก็บใน Supabase และทำงานบน Vercel — NicheBlooms Smart Bill v1
       </footer>
+      <Analytics />
     </div>
   );
 }
