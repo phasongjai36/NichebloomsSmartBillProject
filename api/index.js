@@ -231,7 +231,7 @@ async function handle(req, res) {
   const method = req.method;
   // Auth gate: only /api (health), the public payee card and the OAuth client
   // config are open; everything else needs a valid Supabase session.
-  const isPublic = path === '/api' || path === '/api/public/settings' || path === '/api/public/auth-config';
+  const isPublic = path === '/api' || path === '/api/public/settings' || path === '/api/public/auth-config' || path === '/api/public/db-status';
   if (!isPublic) {
     const auth = await checkAuth(req);
     if (auth === 'not_allowed') {
@@ -250,6 +250,24 @@ async function handle(req, res) {
       const anonKey = publicSupabaseKey();
       if (!projectUrl || !anonKey) return sendJson(res,501,{error:'ยังไม่ได้ตั้งค่า Supabase สำหรับการเข้าสู่ระบบ (SUPABASE_URL / SUPABASE_ANON_KEY)'});
       return sendJson(res,200,{url:projectUrl,anonKey});
+    }
+    // Deploy/health check: says which Supabase project this deployment points at and
+    // whether it is empty. Exposes counts only (no customer data) so a deployment that
+    // accidentally points at a blank database is easy to spot.
+    if (path==='/api/public/db-status' && method==='GET') {
+      if(!supabase) return sendJson(res,503,{error:'ยังไม่ได้ตั้งค่า Supabase (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY)'});
+      const [custRes,contRes]=await Promise.all([
+        supabase.from('smartbill_customers').select('id',{count:'exact',head:true}),
+        supabase.from('smartbill_contracts').select('id',{count:'exact',head:true}),
+      ]);
+      if(custRes.error||contRes.error){
+        return sendJson(res,500,{error:`Supabase ${custRes.error?'customers':'contracts'}: ${(custRes.error||contRes.error).message}`});
+      }
+      let projectRef=''; try{ projectRef=new URL(supabaseUrl).hostname.split('.')[0]; }catch{}
+      const customers=custRes.count??0, contracts=contRes.count??0;
+      // Fewer than 2 customers usually means a wrong/blank Supabase project.
+      const minCustomers=2;
+      return sendJson(res,200,{projectRef,customers,contracts,minCustomers,empty:customers===0||contracts===0||customers<minCustomers,checkedAt:new Date().toISOString()});
     }
     // Static pages (admin-generator, receipts) cannot hold a session token, so they read
     // the payee from here instead of hardcoding a PromptPay number. Two fields only:

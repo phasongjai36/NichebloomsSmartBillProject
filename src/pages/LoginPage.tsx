@@ -33,6 +33,22 @@ export default function LoginPage({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
+  const [dbWarning, setDbWarning] = useState<string | null>(null);
+
+  // Warn on the login screen when this deployment points at an empty database.
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/public/db-status', { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => {
+        if (!alive || !s?.empty) return;
+        setDbWarning(
+          `เว็บนี้ชี้ไปฐานข้อมูลว่างหรือไม่ใช่ฐานข้อมูลจริง (project ${s.projectRef || '?'} — ลูกค้า ${s.customers} สัญญา ${s.contracts}) กรุณาตรวจ SUPABASE_URL ของเว็บนี้`
+        );
+      })
+      .catch(() => { /* ignore */ });
+    return () => { alive = false; };
+  }, []);
 
   // The app can learn *why* the session was rejected (401 vs 403) after this screen
   // is already mounted, so follow the prop instead of freezing the first value.
@@ -58,6 +74,12 @@ export default function LoginPage({
         <img src="/logo.png" alt="NicheBlooms" className="w-36 h-36 mx-auto object-contain" />
         <h1 className="mt-2 text-xl font-semibold tracking-tight">NicheBlooms · Smart Bill</h1>
         <p className="text-sm text-cream-50/45 mt-1">แดชบอร์ดส่วนตัว — เข้าสู่ระบบด้วยบัญชี Google</p>
+
+        {dbWarning && (
+          <div className="mt-6 rounded-2xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-left text-xs text-amber-300">
+            ⚠️ {dbWarning}
+          </div>
+        )}
 
         <div className="mt-6 rounded-2xl border border-ink-600 bg-ink-800 p-5 space-y-3">
           <button

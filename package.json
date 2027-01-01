@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/check-db.js && tsc --noEmit && vite build",
+    "check:db": "node scripts/check-db.js",
     "lint": "tsc --noEmit",
     "test": "node --test tests/api.test.js tests/supabase.test.js tests/payments.test.js && tsx tests/domain.test.ts"
   },
